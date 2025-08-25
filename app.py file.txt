@@ -1,0 +1,62 @@
+app.py file
+
+import flask from jsonify
+
+Flask jsonify is defined as a functionality within Python's capability to convert a json
+json(JavaScript Object Notation) output into a response object with application/json mime type by wrapping up a dumps() function for adding the enhancements.
+
+import os 
+
+Python has a built-in os module with methods for interacting with the operating system, like
+creating files and directories, management of files and directories, input, output, environment variables, process management etc.
+
+
+wekzeug.utils import secure_filename
+
+secure_filename is a function provided by Flask's werkzeug.utils module that is used to sanitize and secure filenames before storing them on the server. This is important for security reasons.
+
+When users upload files, the filenames may contain special characters, spaces, or other potentially harmful elements. By using secure_filename, you ensure that the filename is transformed into a safer version. It removes or replaces characters that could be used for malicious purposes, such as directory traversal attacks.
+
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok = True)
+
+os.makedirs[] is a function that creates a directory and any parent directories
+
+app.config["UPLOAD_FOLDER"] grabs the folder path from flask app config, this line ensures that 'uploads' folder exists.
+
+exist_ok=True = this flag prevents an error if the folder already exists.
+		without it, trying to creatin an already existing folder will generate 
+FileExistError.
+
+
+
+def upload_file():
+	if 'file' not in request.files:
+		return jsonify({'error': 'No file part'}), 400
+
+file = request.file['file']
+if file.filename = '';
+	return jsonify({'error': 'No selected file'}), 400
+
+if file and allowed_file(file.filename):
+	filename = secure_filename(file.filename)
+	filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+	file.save(filepath)
+
+try:
+	df=pd.read_csv(filepath)
+
+	charts_data = {
+		'pie': prepare_pie_data(df),
+		'line': prepare_line_data(df),
+		'doughnut': prepare_doughnut_data(df),
+		'scatter': prepare_scatter_data(df),
+		'bar': prepare_bar_data(df)	
+}
+
+return jsonify(charts_data)
+except Exception as e:
+	return jsonify({'error': str(e)}), 400
+finally:
+	if os.path.exists(filepath):
+		os.remove(filepath)

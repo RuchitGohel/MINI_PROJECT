@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSV Data Visualizer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        .upload-section {
+            background-color: #f8f9fa;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+        .chart-section {
+            display: none;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 2rem 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <h1 class="text-center mb-4">CSV Data Visualizer</h1>
+        
+        <div class="upload-section">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <form id="uploadForm" class="text-center">
+                        <div class="mb-3">
+                            <label for="csvFile" class="form-label">Upload CSV File</label>
+                            <input type="file" class="form-control" id="csvFile" accept=".csv" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Visualize Data</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Processing your data...</p>
+        </div>
+
+        <div class="chart-section">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Pie Chart</h5>
+                            <div class="chart-container">
+                                <canvas id="pieChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Line Chart</h5>
+                            <div class="chart-container">
+                                <canvas id="lineChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Doughnut Chart</h5>
+                            <div class="chart-container">
+                                <canvas id="doughnutChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Scatter Plot</h5>
+                            <div class="chart-container">
+                                <canvas id="scatterChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mt-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Bar Chart</h5>
+                            <div class="chart-container">
+                                <canvas id="barChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let charts = {
+            pie: null,
+            line: null,
+            doughnut: null,
+            scatter: null,
+            bar: null
+        };
+
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            
+            document.querySelector('.loading').style.display = 'block';
+            document.querySelector('.chart-section').style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Destroy existing charts
+                    Object.values(charts).forEach(chart => {
+                        if (chart) chart.destroy();
+                    });
+
+                    // Create new charts
+                    if (data.pie) {
+                        charts.pie = new Chart(document.getElementById('pieChart'), {
+                            type: 'pie',
+                            data: {
+                                labels: data.pie.labels,
+                                datasets: [{
+                                    data: data.pie.values,
+                                    backgroundColor: generateColors(data.pie.labels.length)
+                                }]
+                            }
+                        });
+                    }
+
+                    if (data.line) {
+                        charts.line = new Chart(document.getElementById('lineChart'), {
+                            type: 'line',
+                            data: {
+                                labels: data.line.labels,
+                                datasets: [{
+                                    label: 'Data',
+                                    data: data.line.values,
+                                    borderColor: 'rgb(75, 192, 192)',
+                                    tension: 0.1
+                                }]
+                            }
+                        });
+                    }
+
+                    if (data.doughnut) {
+                        charts.doughnut = new Chart(document.getElementById('doughnutChart'), {
+                            type: 'doughnut',
+                            data: {
+                                labels: data.doughnut.labels,
+                                datasets: [{
+                                    data: data.doughnut.values,
+                                    backgroundColor: generateColors(data.doughnut.labels.length)
+                                }]
+                            }
+                        });
+                    }
+
+                    if (data.scatter) {
+                        charts.scatter = new Chart(document.getElementById('scatterChart'), {
+                            type: 'scatter',
+                            data: {
+                                datasets: [{
+                                    label: 'Scatter Plot',
+                                    data: data.scatter.x.map((x, i) => ({
+                                        x: x,
+                                        y: data.scatter.y[i]
+                                    })),
+                                    backgroundColor: 'rgb(255, 99, 132)'
+                                }]
+                            },
+                            options: {
+                                scales: {
+                                    x: {
+                                        type: 'linear',
+                                        position: 'bottom'
+                                    }
+                                }
+                            }
+                        });
+                    }
+
+                    if (data.bar) {
+                        charts.bar = new Chart(document.getElementById('barChart'), {
+                            type: 'bar',
+                            data: {
+                                labels: data.bar.labels,
+                                datasets: [{
+                                    label: 'Data',
+                                    data: data.bar.values,
+                                    backgroundColor: generateColors(data.bar.labels.length)
+                                }]
+                            }
+                        });
+                    }
+
+                    // Show charts
+                    document.querySelector('.chart-section').style.display = 'block';
+                } else {
+                    alert(data.error || 'Error processing file');
+                }
+            } catch (error) {
+                alert('Error uploading file');
+                console.error(error);
+            } finally {
+                document.querySelector('.loading').style.display = 'none';
+            }
+        });
+
+        function generateColors(count) {
+            const colors = [];
+            for (let i = 0; i < count; i++) {
+                colors.push(`hsl(${(i * 360) / count}, 70%, 50%)`);
+            }
+            return colors;
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,92 @@
+index.html
+
+bootstrap and tailwind css classes
+
+
+container py-5 = container is bootstrap container class and py-5 is tailwind css 
+		 where py-5 adds padding of 20px by default to the top and bottom
+
+text-center mb-4 = text-center is a bootstrap class and mb-4 is a tailwind css 
+		   which means "mb-4=margin-bottom 4px"
+
+row-justify-content-center = bootstrap class to justify rows in center
+
+col-md-6 = it is a class in bootstrap that takes up 6 of the 12 available columns in bootstrap which makes the page responsive for medium sized device.
+
+spinner-border-text-primary =
+
+mt-2 = bootstrap class to apply margintop 2 px
+
+class = "card" for containing our charts in the webpage.
+
+
+
+JAVASCRIPT
+
+let charts ={--};
+
+	- This line declares a variable called charts. The let keyword is used to define the variable, meaning it can be reassigned later if necessary. The variable is assigned an object literal.
+
+ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fileInput = document.getElementById('csvFile');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            // Show loading
+            document.querySelector('.loading').style.display = 'block';
+            document.querySelector('.chart-section').style.display = 'none';
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Destroy existing charts
+                    Object.values(charts).forEach(chart => {
+                        if (chart) chart.destroy();
+                    });
+
+Above code is a script that handles CSV file upload via an HTML form. It sends the file to the server using fetch(), shows loading animation during upload
+
+ document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+This code attaches a submit event listener to the form with ID uploadForm
+It uses async function allowing the use of await for asynchronous actions inside it.
+
+
+if(!file){alert("Please select a file")} = this alert() method displays a alert box in page with ok button
+
+
+		const formData = new FormData();
+		formData.append('file', file);
+
+here FormData is built-in JavaScript object that makes it easy to construct a set of key/value pairs for sending data via an HTTP request, especially when dealing with files.
+
+It's commonly used with fetch() or XMLHttpRequest to simulate a form submission with files.
+
+			document.querySelector('.loading').style.display = 'block';
+            		
+
+document.queryselector('.loading') selects the first HTML element with the class loading
+
+.style.display = 'block' makes that element visible.
+
+			document.querySelector('.chart-section').style.display = 'none';
+
+This hides the element with class chart-section by setting its display to 'none'
+
+	- that removes it from the page layout
+	- usually this section contains the chart based on previously uploaded data
+	- This clears old chart from view while new data is being uploaded/processed
